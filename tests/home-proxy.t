@@ -29,6 +29,11 @@ http {
 }
 CONF
 my $new=home_proxy_config($config,'conference.perlcommunity.org');
+like($new,qr{\(\?!winter2026/newtalk\$\)},'the current submission URL uses the normal ACT proxy');
+like($new,qr{return 303 /winter2026/newtalk;},'stale submission URLs start a fresh GET');
+my $next=home_proxy_config($new,'conference.perlcommunity.org','summer2027');
+like($next,qr{return 303 /summer2027/newtalk;},'rollover selects the new current form');
+unlike($next,qr{winter2026/newtalk},'rollover removes the previous submission destination');
 like($new,qr{location = / \{\s*proxy_pass http://127\.0\.0\.1:5000/conference/;}s,'root internally serves existing ACT home');
 like($new,qr{proxy_pass https://127.0.0.1:8443;},'OJS upstream preserved');
 like($new,qr{return 308 https://conference.perlcommunity.org\$request_uri;},'science ACT paths redirect to conference host');
@@ -46,7 +51,8 @@ is(home_proxy_config($legacy,'conference.perlcommunity.org'),$new,'earlier root 
 eval {home_proxy_config($config,'missing.example')};like($@,qr/exactly one/,'missing host rejected');
 my $custom=$config;$custom=~s{location = / \{ return 302 /conference/; \}}{location = / { proxy_pass http://custom.example; }};
 eval {home_proxy_config($custom,'conference.perlcommunity.org')};like($@,qr/Custom homepage handler/,'unknown homepage behavior requires review');
-my $tmp=tempdir(CLEANUP=>1);make_path("$tmp/bin","$tmp/proxy","$tmp/act/conferences/conference/actdocs/conf");
+my $tmp=tempdir(CLEANUP=>1);make_path("$tmp/bin","$tmp/proxy","$tmp/act/conferences/conference/actdocs/conf","$tmp/act/conferences/winter2026/actdocs/conf");
+write_text("$tmp/act/conferences/winter2026/actdocs/conf/act.ini","[general]\n");
 write_text("$tmp/proxy/nginx.conf",$config);
 my $ini="$tmp/act/conferences/conference/actdocs/conf/act.ini";write_text($ini,"[general]\nfull_uri = https://old.example/conference/\nname_en = PCC\n");
 write_text("$tmp/bin/docker",<<'DOCKER');

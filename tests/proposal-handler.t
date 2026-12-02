@@ -53,17 +53,21 @@ BEGIN {
  sub is_talks_admin {$_[0]{admin}||0} sub user_id {2} sub has_registered {1}
  package TestRequest;
  sub header_in {''}
+ sub script_name {$_[0]{script_name} || '/conference/newtalk'}
 }
 require "$FindBin::Bin/../deploy/smtp/lib/Act/Handler/Talk/Edit.pm";
 $Config=bless {},'TestConfig';
 sub request {
- my ($args,$admin)=@_;
- %Request=(args=>$args,conference=>'conference',user=>bless({admin=>$admin},'TestUser'),r=>bless({},'TestRequest'));
+ my ($args,$admin,$script_name)=@_;
+ %Request=(args=>$args,conference=>'conference',user=>bless({admin=>$admin},'TestUser'),r=>bless({script_name=>$script_name},'TestRequest'));
  Act::Handler::Talk::Edit::handler();
 }
 my %base=(submit=>1,title=>'A useful Perl talk',abstract=>'Perl techniques',duration=>30,
  comment=>'Please avoid Friday',lang=>'en',pcc_version=>1,
  pcc_delivery=>'prerecorded',pcc_timezone=>'Europe/London',pcc_qa=>'yes',pcc_ai_extent=>'none');
+request({%base}, 0, '/conference/edittalk');
+is($Request{status},404,'edit endpoint requires an existing talk');
+is($created || 0,0,'edit endpoint cannot create a talk');
 request({%base});
 is($created,1,'new talk created through patched handler');
 is($talk->duration,30,'native duration saved');

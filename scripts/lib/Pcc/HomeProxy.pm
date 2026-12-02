@@ -19,7 +19,10 @@ sub block_end {
  die "Unbalanced Nginx block; no changes made\n";
 }
 sub home_proxy_config {
- my ($text,$host)=@_;die "Invalid hostname\n" unless $host=~/\A[a-z0-9.-]+\z/;
+ my ($text,$host,$current)=@_;
+ $current //= 'winter2026';
+ die "Invalid current conference ID\n" unless $current=~/\A(?:winter|summer)[0-9]{4}\z/;
+ die "Invalid hostname\n" unless $host=~/\A[a-z0-9.-]+\z/;
  my @servers;
  while($text=~/^[ \t]*server[ \t]*\{/mg){
   my $start=$-[0];my $open=$+[0]-1;my $end=block_end($text,$open);
@@ -57,6 +60,12 @@ sub home_proxy_config {
         location = /conference { return 301 /$is_args$args; }
         location = /conference/ { return 301 /$is_args$args; }
         location = /conference/index.html { return 301 /$is_args$args; }
+        # Keep the current edition on the normal ACT proxy so sessions and
+        # POST bodies reach ACT. Redirect older URLs without forwarding data.
+        location ~ ^/(?!PCC_CURRENT_EDITION/newtalk$)(?:[^/]+/)?newtalk(?:/|$) {
+            add_header Cache-Control no-store always;
+            return 303 /PCC_CURRENT_EDITION/newtalk;
+        }
         # News, its feed, and editing all belong to the general conference.
         # Keep POST methods/bodies when old edition editor URLs are followed.
         location ~ ^/conference/(?:news(?:/[0-9]+)?/?|newsadmin/?|newsedit/?|atom(?:/[a-zA-Z0-9_]+\.xml)?/?)$ {
@@ -83,6 +92,7 @@ sub home_proxy_config {
         }
         # PCC ROOT HOME END
 NGINX
+ $locations=~s/PCC_CURRENT_EDITION/$current/g;
  # Put our public-page regexes ahead of existing regex locations.
  $block=~s/(?=^[ \t]*location\b)/$locations/m
   or die "No location directives found; no changes made\n";
@@ -122,6 +132,7 @@ sub isolate_science {
  for my $range(reverse @replace){substr($block,$range->[0],$range->[1],$range->[2])}
  die "Science server still proxies ACT; no changes made\n" if $block=~/proxy_pass\s+http:\/\/127\.0\.0\.1:5000/;
  my $redirects="        # PCC ACT HOST REDIRECTS BEGIN\n".
+  '        location ~ ^/(?:conference/)?newtalk(?:/|$) { return 303 https://'.$host.'/newtalk; }'."\n".
   '        location = /conference/ { return 308 https://'.$host.'/; }'."\n".
   '        location ~ ^/(winter|summer)\d\d\d\d(?:/|$) { return 308 https://'.$host.'$request_uri; }'."\n".
   "        # PCC ACT HOST REDIRECTS END\n";

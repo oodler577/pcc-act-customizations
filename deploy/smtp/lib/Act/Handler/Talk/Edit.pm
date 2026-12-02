@@ -66,6 +66,12 @@ sub _talk_open_for_submission {
 }
 
 sub handler {
+    # Both routes share this handler. Editing must never create a proposal.
+    if ($Request{r}->script_name =~ m{/edittalk$}
+        && !exists $Request{args}{talk_id}) {
+        $Request{status} = 404;
+        return;
+    }
 
     my $template = Act::Template::HTML->new();
     my $fields;

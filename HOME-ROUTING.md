@@ -19,6 +19,15 @@ validation or service failure. It prints the private backup directory.
 
 Routes:
 
+- Link to /newtalk for new proposals. It redirects to the current edition's
+  form, currently /winter2026/newtalk. The form names the conference and posts
+  directly to that edition. Older submission URLs open a fresh current form
+  without replaying their query or form data. Existing talks use edittalk in
+  their own edition.
+- At rollover, pass --current summer2027 (or the new edition ID) to the proxy
+  helper after installing that edition. Update the homepage and Current
+  Conference menu as part of the same rollover.
+
 - / internally serves ACT's existing /conference/ homepage.
 - /conference, /conference/, /conference/index.html and /index.html redirect to /.
 - Public conduct.html, past-talks.html, impacts.html and speak.html are available

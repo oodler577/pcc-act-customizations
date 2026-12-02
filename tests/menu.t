@@ -23,11 +23,8 @@ for my $id(qw(conference winter2026)){
   unlike($html,qr{href="/winter2026/news(?:admin)?"},"$id $role: no separate edition news links");
   like($html,qr/Current Conference/,"$id $role: current conference heading");
   like($html,qr{href="https://conference.perlcommunity.org/winter2026/">Winter 2026</a>},"$id $role: current edition link");
-  if($id eq 'conference'){
-   unlike($html,qr{href="/conference/newtalk"},"$id $role: no general-site proposal link");
-  }else{
-   like($html,qr{href="/winter2026/newtalk"},"$id $role: edition proposal link retained");
-  }
+  like($html,qr{href="/newtalk">Submit a talk for the current conference}, "$id $role: stable proposal entry point");
+  unlike($html,qr{href="/\Q$id\E/newtalk"}, "$id $role: no edition-relative proposal entry point");
   my ($admin)=$html=~m{(<details class="admin-panel">.*?</details>)}s;
   my $public=$html;$public=~s{<details class="admin-panel">.*?</details>}{}s;
   my $has_right=$role ne 'guest' && $role ne 'member';
