@@ -60,6 +60,18 @@ sub home_proxy_config {
         location = /conference { return 301 /$is_args$args; }
         location = /conference/ { return 301 /$is_args$args; }
         location = /conference/index.html { return 301 /$is_args$args; }
+        location = /history.html {
+            proxy_pass http://127.0.0.1:5000/conference/history.html;
+        }
+        location = /conference/history.html { return 301 /history.html$is_args$args; }
+        location ~ ^/(?:winter|summer)\d\d\d\d/history\.html$ {
+            return 301 /history.html$is_args$args;
+        }
+        # Only the bare registration URL follows the current edition.
+        location = /register {
+            add_header Cache-Control no-store always;
+            return 307 /PCC_CURRENT_EDITION/register$is_args$args;
+        }
         # Keep the current edition on the normal ACT proxy so sessions and
         # POST bodies reach ACT. Redirect older URLs without forwarding data.
         location ~ ^/(?!PCC_CURRENT_EDITION/newtalk$)(?:[^/]+/)?newtalk(?:/|$) {

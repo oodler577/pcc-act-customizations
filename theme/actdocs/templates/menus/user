@@ -6,7 +6,7 @@
    [% WRAPPER menus/item %]
    <a href="[% make_uri('logout') %]">{{Logout}}</a>
    [% END %]
-   [% UNLESS global.request.user.participation OR global.config.closed %]
+   [% UNLESS pcc_umbrella OR global.request.user.participation OR global.config.closed %]
      [% WRAPPER menus/item %]
      <a href="[% make_uri('register') %]">{{Register}}</a>
      [% END %]
@@ -21,9 +21,9 @@
    [% WRAPPER menus/item %]
    <a href="[% make_uri('main') %]">{{Log in}}</a>
    [% END %]
-   [% UNLESS global.config.closed %]
+   [% IF pcc_umbrella OR NOT global.config.closed %]
      [% WRAPPER menus/item %]
-     <a href="[% make_uri('register') %]">{{New user}}</a>
+     <a href="[% IF pcc_umbrella %]/register[% ELSE %][% make_uri('register') %][% END %]">{{New user}}</a>
      [% END %]
    [% END %]
 [% END %]

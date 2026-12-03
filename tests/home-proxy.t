@@ -34,6 +34,12 @@ like($new,qr{return 303 /winter2026/newtalk;},'stale submission URLs start a fre
 my $next=home_proxy_config($new,'conference.perlcommunity.org','summer2027');
 like($next,qr{return 303 /summer2027/newtalk;},'rollover selects the new current form');
 unlike($next,qr{winter2026/newtalk},'rollover removes the previous submission destination');
+like($new,qr{location = /history\.html \{\s*proxy_pass http://127\.0\.0\.1:5000/conference/history\.html;},'root history internally serves the general conference page');
+like($new,qr{location = /conference/history\.html \{ return 301 /history\.html\$is_args\$args; \}},'general conference history redirects to canonical history with query');
+like($new,qr{location ~ \^/\(\?:winter\|summer\).*?/history.*? \{\s*return 301 /history\.html\$is_args\$args;},'season history redirects to canonical history with query');
+like($new,qr{location = /register \{\s*add_header Cache-Control no-store always;\s*return 307 /winter2026/register\$is_args\$args;},'only bare registration redirects to the current edition');
+like($next,qr{return 307 /summer2027/register\$is_args\$args;},'rollover sets the new registration destination');
+unlike($next,qr{winter2026/register},'rollover removes the previous registration destination');
 like($new,qr{location = / \{\s*proxy_pass http://127\.0\.0\.1:5000/conference/;}s,'root internally serves existing ACT home');
 like($new,qr{proxy_pass https://127.0.0.1:8443;},'OJS upstream preserved');
 like($new,qr{return 308 https://conference.perlcommunity.org\$request_uri;},'science ACT paths redirect to conference host');

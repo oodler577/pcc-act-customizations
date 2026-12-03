@@ -46,8 +46,9 @@
 </td></tr></table>
 
 </form>
-<p><a href="[% make_uri('register') %]"><strong>New to the PCC? Create your account</strong></a>.</p>
-<p>Create one PCC login for this conference and future conferences.
+[% SET pcc_umbrella = global.request.conference == 'conference' %]
+<p><a href="[% pcc_umbrella ? '/register' : make_uri('register') %]"><strong>New to the PCC? Create your account</strong></a>.</p>
+<p>Create one PCC login for [% pcc_umbrella ? 'the current' : 'this' %] conference and future conferences.
 If you already have an account from a previous Perl Community Conference (PCC),
 log in with your existing username.</p>
 

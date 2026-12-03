@@ -28,6 +28,11 @@ Routes:
   helper after installing that edition. Update the homepage and Current
   Conference menu as part of the same rollover.
 
+- /history.html serves the single PCC history. Its source lives in
+  editions/conference/history.html. The general /conference/history.html and
+  seasonal /history.html aliases redirect to the root page.
+- /register opens registration for the configured current edition. Edition
+  registration forms and emailed verification links keep their own URLs.
 - / internally serves ACT's existing /conference/ homepage.
 - /conference, /conference/, /conference/index.html and /index.html redirect to /.
 - Public conduct.html, past-talks.html, impacts.html and speak.html are available

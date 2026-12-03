@@ -1,54 +1,201 @@
-use strict;use warnings;
+use strict;
+use warnings;
 use Test::More;
-use FindBin;use Template;
+use FindBin;
+use Template;
 use lib "$FindBin::Bin/../scripts/lib";
 use Pcc::Deploy qw(read_text);
-my $r="$FindBin::Bin/..";
-my $reference=$ENV{ACT_REFERENCE_LIB} || '/opt/pcc-browser/act-reference/lib';$reference=~s{/lib/?$}{};
-my $tt=Template->new({INCLUDE_PATH=>["$r/theme/actdocs/templates","$reference/conferences/demo/actdocs/templates","$reference/templates"],ENCODING=>'UTF-8'});
-my @flags=qw(is_admin is_talks_admin is_news_admin is_users_admin is_treasurer);
-my %paths=(is_admin=>['rights'],is_talks_admin=>[qw(talks schedule tracks ical_import export_talks events newevent)],is_news_admin=>['newsadmin'],is_users_admin=>[qw(export confirm_attend create)],is_treasurer=>['payments','csv/payments','csv/payment_items']);
+
+my $r = "$FindBin::Bin/..";
+my $reference = $ENV{ACT_REFERENCE_LIB} || '/opt/pcc-browser/act-reference/lib';
+$reference =~ s{/lib/?$}{};
+my $tt = Template->new({
+    INCLUDE_PATH => [
+        "$r/theme/actdocs/templates",
+        "$reference/conferences/demo/actdocs/templates",
+        "$reference/templates",
+    ],
+    ENCODING => 'UTF-8',
+});
+
+my @flags = qw(is_admin is_talks_admin is_news_admin is_users_admin is_treasurer);
+my %tools = (
+    is_admin       => ['Access', ['rights']],
+    is_talks_admin => ['Program', [qw(talks schedule tracks ical_import export_talks events newevent)]],
+    is_news_admin  => ['News', ['newsadmin']],
+    is_users_admin => ['Attendees', [qw(export confirm_attend create)]],
+    is_treasurer   => ['Payments', [qw(payments csv/payments csv/payment_items)]],
+);
+my %global_flags = map { $_ => 1 } qw(is_admin is_news_admin);
+
 sub render {
- my ($id,$user,$published)=@_;
- my $html;
- $tt->process('menu',{global=>{conference=>{name=>'Test conference'},config=>{talks_show_schedule=>$published||0,talks_submissions_open=>1},request=>{conference=>$id,user=>$user}},
- make_uri=>sub{"/$id/".$_[0]},make_uri_info=>sub{"/$id/".join('/',@_)}},\$html) or die $tt->error;
- return $html;
+    my ($id, $user, %config) = @_;
+    my $html;
+    $tt->process('menu', {
+        global => {
+            conference => { name => 'Test conference' },
+            config     => { talks_show_schedule => 0, closed => 0, %config },
+            request    => { conference => $id, user => $user },
+        },
+        make_uri      => sub { "/$id/$_[0]" },
+        make_uri_info => sub { "/$id/" . join('/', @_) },
+    }, \$html) or die $tt->error;
+    return $html;
 }
-for my $id(qw(conference winter2026)){
- for my $role('guest','member',@flags,'all'){
-  my $user=$role eq 'guest'?undef:{has_registered=>1,participation=>1,login=>'test',user_id=>1,map {$_=>($role eq $_ || $role eq 'all')} @flags};
-  my $html=render($id,$user,0);
-  like($html,qr{href="/conference/news"},"$id $role: shared public news");
-  unlike($html,qr{href="/winter2026/news(?:admin)?"},"$id $role: no separate edition news links");
-  like($html,qr/Current Conference/,"$id $role: current conference heading");
-  like($html,qr{href="https://conference.perlcommunity.org/winter2026/">Winter 2026</a>},"$id $role: current edition link");
-  like($html,qr{href="/newtalk">Submit a talk for the current conference}, "$id $role: stable proposal entry point");
-  unlike($html,qr{href="/\Q$id\E/newtalk"}, "$id $role: no edition-relative proposal entry point");
-  my ($admin)=$html=~m{(<details class="admin-panel">.*?</details>)}s;
-  my $public=$html;$public=~s{<details class="admin-panel">.*?</details>}{}s;
-  my $has_right=$role ne 'guest' && $role ne 'member';
-  is(defined($admin)?1:0,$has_right?1:0,"$id $role: Admin visibility follows role");
-  for my $flag(@flags){
-   for my $path(@{$paths{$flag}}){
-    my $target=$path eq "newsadmin" ? "conference" : $id;
-    # Talks has a public list; Schedule may be published. All organizer actions
-    # must also be in the Admin group when the corresponding right is present.
-    if($role eq $flag || $role eq 'all'){
-     like($admin||'',qr{href="/\Q$target\E/\Q$path\E"},"$id $role: $path in Admin");
-    }elsif($path ne 'talks'){
-     unlike($admin||'',qr{href="/\Q$target\E/\Q$path\E"},"$id $role: no unrelated $path tool");
+
+my @contexts = qw(conference winter2026 summer2027);
+for my $id (@contexts) {
+    my $umbrella = $id eq 'conference';
+    for my $role ('guest', 'member', @flags, 'all') {
+        my $user = $role eq 'guest' ? undef : {
+            has_registered => 1, participation => 1, login => 'test', user_id => 1,
+            map { $_ => ($role eq $_ || $role eq 'all') } @flags,
+        };
+        my $html = render($id, $user);
+        my ($admin) = $html =~ m{(<details class="admin-panel">.*?</details>)}s;
+        my $public = $html;
+        $public =~ s{<details class="admin-panel">.*?</details>}{}s;
+
+        like($public, qr{href="/conference/news"}, "$id $role: shared public news");
+        unless ($umbrella) {
+            unlike($html, qr{href="/\Q$id\E/news(?:admin)?"}, "$id $role: no separate edition news links");
+        }
+        like($public, qr/Current Conference/, "$id $role: current conference heading");
+        like($public, qr{href="https://conference.perlcommunity.org/winter2026/">Winter 2026</a>}, "$id $role: current edition link");
+        like($public, qr{href="/newtalk">Submit a talk for the current conference}, "$id $role: stable proposal entry point");
+        unlike($html, qr{href="/\Q$id\E/newtalk"}, "$id $role: no edition-relative proposal entry point");
+
+        like($public, qr{href="/\Q$id\E/main"}, "$id $role: login or profile link");
+        if ($user) {
+            like($public, qr{href="/\Q$id\E/user/1"}, "$id $role: account link");
+            like($public, qr{href="/\Q$id\E/logout"}, "$id $role: logout link");
+        }
+        for my $path (qw(talks favtalks search stats)) {
+            my $link = qr{href="/\Q$id\E/\Q$path\E"};
+            if ($umbrella) {
+                unlike($public, $link, "$id $role: no $path listing");
+            } else {
+                like($public, $link, "$id $role: public $path listing");
+            }
+        }
+
+        my $has_tools = grep { (!$umbrella || $global_flags{$_}) && $user && $user->{$_} } @flags;
+        is(defined($admin), !!$has_tools, "$id $role: Admin appears only when tools are available");
+        unlike($html, qr/<details class="admin-panel"[^>]*open/, "$id $role: tools start collapsed");
+        if (defined $admin) {
+            my $context = $umbrella ? 'General PCC site' : 'Test conference';
+            like($admin, qr{class="admin-context">\Q$context\E</p>}, "$id $role: Admin identifies its context");
+        }
+        for my $flag (@flags) {
+            my ($heading, $paths) = @{ $tools{$flag} };
+            my $tool_visible = (!$umbrella || $global_flags{$flag}) && $user && $user->{$flag};
+            my $target = $flag eq 'is_news_admin' ? 'conference' : $id;
+            my $check = $tool_visible ? \&like : \&unlike;
+            $check->($admin // '', qr{<h3>\Q$heading\E</h3>}, "$id $role: $heading visibility");
+            for my $path (@$paths) {
+                my $link = qr{href="/\Q$target\E/\Q$path\E"};
+                $check->($admin // '', $link, "$id $role: $path tool visibility");
+                next if $path eq 'talks' && !$umbrella;
+                unlike($public, $link, "$id $role: no $path tool among public links");
+            }
+        }
     }
-    next if $path eq 'talks';
-    unlike($public,qr{href="/\Q$target\E/\Q$path\E"},"$id $role: $path outside public links");
-   }
-  }
-  unlike($html,qr/<details class="admin-panel"[^>]*open/,"$id $role: tools start collapsed");
- }
+
+    my $unregistered = { login => 'test', user_id => 1 };
+    my $registered = { %$unregistered, has_registered => 1, participation => 1 };
+    my $guest = render($id, undef);
+    my $guest_closed = render($id, undef, closed => 1);
+    my $member = render($id, $unregistered);
+    my $member_closed = render($id, $unregistered, closed => 1);
+    my $published = render($id, $registered, talks_show_schedule => 1);
+    my $edition_reg = qr{href="/\Q$id\E/register"};
+    if ($umbrella) {
+        like($guest, qr{href="/register">\{\{New user\}\}}, 'umbrella signup uses the current edition alias');
+        like($guest_closed, qr{href="/register"}, 'umbrella settings do not hide current edition signup');
+        for my $html ($guest, $guest_closed, $member, $member_closed, $published) {
+            unlike($html, $edition_reg, 'umbrella never links to local registration');
+        }
+        unlike($member, qr{href="/register"}, 'umbrella keeps signed-in users on their account navigation');
+    } else {
+        like($guest, $edition_reg, "$id: guest can register");
+        unlike($guest_closed, $edition_reg, "$id: closed edition hides guest registration");
+        like($member, $edition_reg, "$id: existing account can join");
+        unlike($member_closed, $edition_reg, "$id: closed edition hides member registration");
+        unlike($published, $edition_reg, "$id: registered member does not get a join link");
+    }
+
+    my $schedule_check = $umbrella ? \&unlike : \&like;
+    for my $path ('schedule', 'timetable.ics', 'myschedule') {
+        $schedule_check->($published, qr{href="/\Q$id\E/\Q$path\E"}, "$id: $path visibility when schedule is published");
+    }
 }
-my $published=render('winter2026',{has_registered=>1,participation=>1},1);
-like($published,qr{href="/winter2026/schedule"},'published schedule remains public');
-like($published,qr{href="/winter2026/myschedule"},'personal schedule remains public when published');
+sub render_account_page {
+    my ($id, $page, $user) = @_;
+    my @local_paths = $id eq 'conference' ? ("$r/editions/conference") : ();
+    my $account_tt = Template->new({
+        INCLUDE_PATH => [@local_paths, "$r/theme/actdocs/templates", "$reference/templates"],
+        ENCODING => 'UTF-8',
+    });
+    my $layout = '[% BLOCK ui %][% content %][% END %][% INCLUDE $page %]';
+    my $html;
+    $account_tt->process(\$layout, {
+        page       => $page,
+        global     => {
+            conference => { name => 'Test conference' },
+            config     => {
+                payment_type => 'TEST', payment_open => 1, payment_invoices => 1,
+                talks_submissions_open => 1,
+            },
+            request    => { conference => $id, user => $user },
+        },
+        make_uri      => sub { "/$id/$_[0]" },
+        make_uri_info => sub { "/$id/" . join('/', @_) },
+        loc           => sub {
+            my ($text, $url) = @_;
+            return qq{<a href="$url">$text</a>} if $text eq 'Download your invoice';
+            return $text;
+        },
+        date_format   => sub { '2026-12-03' },
+        talk_link     => sub { 'Test talk' },
+        order         => { order_id => 42 },
+        orders        => [{ order_id => 42 }],
+        talks         => [{ title => 'Test talk' }],
+        can_unregister => $user && $user->{has_registered} && !$user->{has_paid},
+    }, \$html) or die $account_tt->error;
+    return $html;
+}
+
+for my $id (@contexts) {
+    my $login = render_account_page($id, 'login');
+    my $unregistered = render_account_page($id, 'user/main', { user_id => 1 });
+    my $registered = render_account_page($id, 'user/main', {
+        user_id => 1, has_registered => 1, has_paid => 1,
+    });
+    my $unpaid = render_account_page($id, 'user/main', { user_id => 1, has_registered => 1 });
+    my $edition_registration = qr{href="/\Q$id\E/register"};
+    if ($id eq 'conference') {
+        like($login, qr{href="/register"}, 'umbrella login signup uses the current edition alias');
+        unlike($login, $edition_registration, 'umbrella login has no local signup link');
+        unlike($unregistered, $edition_registration, 'umbrella account has no local join link');
+        unlike($registered, qr{href="/conference/(?:invoice/42|orders|newtalk)"}, 'umbrella account hides conference participation actions');
+        unlike($unpaid, qr{href="/conference/(?:purchase|unregister)"}, 'umbrella account hides purchase and withdrawal links');
+        unlike($registered, qr{Test talk}, 'umbrella account hides conference talk listings');
+    } else {
+        like($login, $edition_registration, "$id login keeps edition signup");
+        like($unregistered, $edition_registration, "$id account keeps edition signup");
+        like($registered, qr{href="/\Q$id\E/invoice/42"}, "$id account keeps its invoices");
+        like($registered, qr{href="/\Q$id\E/orders"}, "$id account keeps order history");
+        like($registered, qr{href="/\Q$id\E/newtalk"}, "$id account keeps the proposal link while submissions are open");
+        like($unpaid, qr{href="/\Q$id\E/purchase"}, "$id account keeps ticket purchase for unpaid attendees");
+        like($unpaid, qr{href="/\Q$id\E/unregister"}, "$id account keeps withdrawal when permitted");
+        like($registered, qr{Test talk}, "$id account keeps its talk listings");
+    }
+
+    for my $path (qw(change photo changepwd logout)) {
+        like($registered, qr{href="/\Q$id\E/\Q$path\E"}, "$id account keeps $path");
+    }
+}
+
 my $ui=read_text("$r/theme/actdocs/templates/ui");
 like($ui,qr{class="brand" href="https://conference.perlcommunity.org/"},'brand always links to permanent main home');
 like($ui,qr{class="nav-home" href="\[% pcc_home_uri \| html %\]"},'sidebar home retains edition context');

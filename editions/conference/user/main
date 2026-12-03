@@ -1,0 +1,8 @@
+[% WRAPPER ui title = loc('Your PCC account') %]
+<ul>
+  <li><a href="[% make_uri('change') %]">{{update your information}}</a></li>
+  <li><a href="[% make_uri('photo') %]">{{manage your photo}}</a></li>
+  <li><a href="[% make_uri('changepwd') %]">{{change your password}}</a></li>
+  <li><a href="[% make_uri('logout') %]">{{log out}}</a></li>
+</ul>
+[% END %]

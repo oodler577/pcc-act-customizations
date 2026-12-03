@@ -49,7 +49,12 @@ for page in "$repo/editions/$conf/"*.html; do
   cp "$page" "$target/actdocs/static/"
 done
 
-if [[ "$conf" != conference ]]; then
+if [[ "$conf" == conference ]]; then
+  # Act checks local static before templates. Edition creation copies only
+  # source templates, so new editions use Act's full conference account page.
+  install -d -m 755 "$target/actdocs/static/user"
+  install -m 644 "$repo/editions/conference/user/main" "$target/actdocs/static/user/main"
+else
   rm -f -- "$target/actdocs/static/donate.html"
 fi
 
