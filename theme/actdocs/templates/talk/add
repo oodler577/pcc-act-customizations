@@ -21,7 +21,7 @@
   }
 %]
 
-<p>Talks and audience questions are in English.</p>
+<p>Talks and audience questions are in English. Your allotted time includes Q&amp;A. See the <a href="/conference/speaker-faq.html">Speaker FAQ</a> for scheduling, presentation arrangements and recording requirements.</p>
 <p><strong>Science track talks and DOIs.</strong> The Science track is for talks
 accompanying papers submitted or intended for submission to the Science Perl Journal.
 We assign their published talk videos a DOI (digital object identifier) at no charge
@@ -231,7 +231,7 @@ I understand that I may receive only one DOI for a Science track talk video with
 </label>
 <small>Check this box if you are requesting the exception for a talk without a paper.</small>
 </div>
-<p>These details are for you and the organizers, separate from your public abstract. Scheduling preferences are requests, not guarantees. For recordings, use clear audio and readable slides or code; 1080p is preferred. We will coordinate delivery and playback with you.</p>
+<p>These details are for you and the organizers, separate from your public abstract. Scheduling preferences are requests, not guarantees. For recordings, use clear audio and readable slides or code; 1080p is preferred. Send the video at least 72 hours before the conference. See the <a href="/conference/speaker-faq.html#prerecorded-talks">prerecorded talk instructions</a>.</p>
 <div class="pcc-field">
 <label for="pcc-delivery">How will you give your talk?</label>
 <select id="pcc-delivery" name="pcc_delivery"[% ' required' UNLESS global.request.user.is_talks_admin %]>
@@ -320,6 +320,7 @@ I understand that I may receive only one DOI for a Science track talk video with
         {{Accepted}}<br />
         <input type="checkbox" name="confirmed"[% ' checked' IF confirmed %] />
         {{confirmed}}<br />
+        <p>Reply to your scheduling email to acknowledge your presentation time, even if Confirmed is checked. See <a href="/conference/speaker-faq.html#acceptance-and-scheduling">acceptance and scheduling</a>.</p>
       [% ELSE %]
         {{Pending}}
       [% END %]

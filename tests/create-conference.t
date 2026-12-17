@@ -41,6 +41,7 @@ my ($theme_status, $theme_out, $theme_err) = attempt("$r/scripts/apply-theme.sh"
 is($theme_status, 0, 'general theme installs') or diag($theme_out.$theme_err);
 is(read_text("$general_static/history.html"), read_text("$r/editions/conference/history.html"),
    'general theme installs the canonical history');
+is(read_text("$general_static/speaker-faq.html"), read_text("$r/editions/conference/speaker-faq.html"), "general theme installs canonical speaker FAQ");
 my ($status,$out,$err)=create($d);is($status,0,'new edition setup completes') or diag($out.$err);
 my $target="$d/conferences/winter2026";
 my $config=read_text("$target/actdocs/conf/act.ini");
@@ -58,6 +59,10 @@ ok(!-e "$target/wwwdocs/photos/private",'private photos not copied');
 like(read_text("$target/actdocs/static/index.html"),qr/December 17–18/,'edition-specific homepage');
 ok(-f "$target/actdocs/static/why-pay.html",'edition-specific fee page copied');
 ok(!-e "$target/actdocs/static/history.html", 'new edition inherits no copy of the general history');
+ok(!-e "$target/actdocs/static/speaker-faq.html", "new edition inherits no copy of the general speaker FAQ");
+for my $name (qw(added notify_accept_body)) {
+ is(read_text("$target/actdocs/templates/talk/$name"), read_text("$r/theme/actdocs/templates/talk/$name"), "new edition gets $name template");
+}
 ok(-f "$target/wwwdocs/images/pcc-oyster-156.webp",'shared theme assets copied');
 is((stat("$target/actdocs/conf/act.ini"))[2]&0777,0640,'private configuration readable by ACT owner');
 my $db=decode_json_text(read_text("$tmp/db-call.json"));

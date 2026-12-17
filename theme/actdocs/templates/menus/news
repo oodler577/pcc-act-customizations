@@ -9,6 +9,9 @@
 <a href="[% IF global.request.conference == 'conference' %]https://conference.perlcommunity.org/winter2026/speak.html[% ELSE %][% make_uri('speak.html') %][% END %]">Thinking of speaking?</a>
 [% END %]
 [% WRAPPER menus/item %]
+<a href="/conference/speaker-faq.html">Speaker FAQ</a>
+[% END %]
+[% WRAPPER menus/item %]
 <a href="/newtalk">Submit a talk for the current conference</a>
 [% END %]
 

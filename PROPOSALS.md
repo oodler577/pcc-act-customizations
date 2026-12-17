@@ -44,3 +44,22 @@ To reproduce browser fixtures, run perl tests/render-proposals.pl OUTPUT_DIRECTO
 ACT manages room names in the conference actdocs/conf/act.ini file under [rooms], not in a dedicated web administration page. The proposal form omits the Room selector. New proposals automatically use the only configured room when there is exactly one; existing assignments are preserved.
 
 To reduce the three starter rooms to one Main program room, stage with perl scripts/setup-proposals.pl /home/sciperlconf/act/deploy --single-room, then follow the normal build/recreate/activate steps above. This retains the first configured room code and checks existing talk and event assignments before removing the other codes from the active list. It refuses to proceed if another room is still used. No database rows are migrated or removed. Backups include the previous configuration.
+
+## Speaker FAQ and scheduling correspondence
+
+The public FAQ is maintained in `editions/conference/speaker-faq.html`,
+at https://conference.perlcommunity.org/conference/speaker-faq.html. All editions link to
+this page. Apply the theme to the general conference and the active edition
+to publish the FAQ, updated guide and submission templates. No handler or
+database change is needed for this content update.
+
+ACT receipt and acceptance are distinct from acknowledgment of a scheduled
+time. The optional acceptance email includes the FAQ link. It does not
+replace the separate scheduling email. In scheduling correspondence include
+the date, US Central Time, slot length including Q&A, presentation format,
+private Zoom link for live presenters, request for an email reply, and
+private contact details for technical help. Link to the FAQ in that email.
+
+Prerecorded talks are due at least 72 hours before the conference.
+All presentations are recorded and published. Live speakers check in 15
+minutes early via Zoom; attendees use Google Meet.

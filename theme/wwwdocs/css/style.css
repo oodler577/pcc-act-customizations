@@ -137,3 +137,12 @@ input,select,textarea,button{font:inherit;max-width:100%}input:not([type=checkbo
 
 .winter-conference-artwork { margin: 1.25rem 0; }
 .winter-conference-artwork img { display: block; width: 100%; height: auto; }
+
+/* Shared speaker FAQ: keep the contents and question hierarchy readable. */
+.speaker-faq h2:not(:first-child){margin-top:32px;padding-top:20px;border-top:1px solid var(--line);scroll-margin-top:18px}
+.speaker-faq h3{font-size:19px;scroll-margin-top:18px}
+.speaker-faq-contents{margin:24px 0;padding:18px 22px;background:#f5f7f9;border:1px solid var(--line)}
+.speaker-faq-contents h2{font-size:21px;margin:0 0 12px}
+.speaker-faq-contents ul{columns:2;column-gap:24px;margin-bottom:0}
+.speaker-faq-contents li{break-inside:avoid}
+@media(max-width:650px){.speaker-faq-contents ul{columns:1}.speaker-faq h2{font-size:25px}}

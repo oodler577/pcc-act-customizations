@@ -57,6 +57,7 @@ for my $id (@contexts) {
         $public =~ s{<details class="admin-panel">.*?</details>}{}s;
 
         like($public, qr{href="/conference/news"}, "$id $role: shared public news");
+        like($public, qr{href="/conference/speaker-faq.html">Speaker FAQ}, "$id $role: shared public speaker FAQ");
         unless ($umbrella) {
             unlike($html, qr{href="/\Q$id\E/news(?:admin)?"}, "$id $role: no separate edition news links");
         }

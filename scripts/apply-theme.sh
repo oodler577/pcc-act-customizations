@@ -28,8 +28,9 @@ cp "$repo/theme/actdocs/templates/news/list" "$target/actdocs/templates/news/lis
 chmod 644 "$target/actdocs/templates/news/list"
 
 mkdir -p "$target/actdocs/templates/talk"
-cp "$repo/theme/actdocs/templates/talk/talk_list" "$target/actdocs/templates/talk/talk_list"
-chmod 644 "$target/actdocs/templates/talk/talk_list"
+for template in talk_list added notify_accept_body; do
+  install -m 644 "$repo/theme/actdocs/templates/talk/$template" "$target/actdocs/templates/talk/$template"
+done
 
 mkdir -p "$target/actdocs/templates/user" "$target/actdocs/templates/core/user"
 cp -R "$repo"/theme/actdocs/templates/user/. "$target/actdocs/templates/user/"
@@ -55,7 +56,7 @@ if [[ "$conf" == conference ]]; then
   install -d -m 755 "$target/actdocs/static/user"
   install -m 644 "$repo/editions/conference/user/main" "$target/actdocs/static/user/main"
 else
-  rm -f -- "$target/actdocs/static/donate.html"
+  rm -f -- "$target/actdocs/static/donate.html" "$target/actdocs/static/speaker-faq.html"
 fi
 
 chmod 644 "$target"/actdocs/static/*.html

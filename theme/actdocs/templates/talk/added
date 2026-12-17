@@ -1,0 +1,11 @@
+[% WRAPPER ui title = loc("Talk submitted") %]
+
+<p>
+ [% loc("Thanks, your talk submission has been recorded as", make_uri_info('talk', talk_id), title) %]
+</p>
+
+<p>Check the acceptance status of your talk from <a href="[% make_uri('main') | html %]">your account page for this conference</a>. The organizers review proposals as they arrive and together closer to the conference.</p>
+<p>After acceptance, watch for your scheduling email and reply to acknowledge your time or tell us about a conflict. Times are in US Central Time (Austin, Texas). For a live talk, that email contains the private presenters' Zoom link.</p>
+<p>Read the <a href="/conference/speaker-faq.html#acceptance-and-scheduling">Speaker FAQ</a> for what happens next. Contact the organizers any time you have a concern.</p>
+
+[% END %]
