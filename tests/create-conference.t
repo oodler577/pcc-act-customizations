@@ -42,6 +42,7 @@ is($theme_status, 0, 'general theme installs') or diag($theme_out.$theme_err);
 is(read_text("$general_static/history.html"), read_text("$r/editions/conference/history.html"),
    'general theme installs the canonical history');
 is(read_text("$general_static/speaker-faq.html"), read_text("$r/editions/conference/speaker-faq.html"), "general theme installs canonical speaker FAQ");
+is(read_text("$general_static/past-conferences.html"), read_text("$r/editions/conference/past-conferences.html"), "general theme installs canonical past conference archive");
 my ($status,$out,$err)=create($d);is($status,0,'new edition setup completes') or diag($out.$err);
 my $target="$d/conferences/winter2026";
 my $config=read_text("$target/actdocs/conf/act.ini");
@@ -93,5 +94,6 @@ like($summer_home,qr/July 3–4, 2027/,'summer home advertises the date');
 unlike($summer_home,qr/<img|winter2026|meetup\.com/,'no borrowed artwork or winter registration');
 ok(!-e "$summer_target/actdocs/static/donate.html",'no duplicate donation page');
 ok(!-e "$summer_target/actdocs/static/speaker-faq.html",'no duplicate FAQ');
+ok(!-e "$summer_target/actdocs/static/past-conferences.html",'no duplicate past conference archive');
 like(read_text("$summer/conf/act.ini"),qr/^conferences = conference older summer2027$/m,'summer added to global conference list');
 done_testing;

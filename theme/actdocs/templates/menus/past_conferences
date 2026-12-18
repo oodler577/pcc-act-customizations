@@ -1,0 +1,17 @@
+[% PROCESS menus/past_conference_data %]
+[% WRAPPER menus/section %]
+<a href="/conference/past-conferences.html">Past Conferences</a>
+[% END %]
+[% FOREACH edition IN pcc_archive_editions %]
+[% IF edition.act_uri %]
+[% WRAPPER menus/item %]
+<a href="[% edition.act_uri | html %]">[% edition.label | html %] conference</a>
+<ul class="conduct-subnav" aria-label="[% edition.label | html %] links">
+  <li><a href="[% edition.schedule_uri | html %]">[% edition.label | html %] schedule</a></li>
+</ul>
+[% END %]
+[% END %]
+[% END %]
+[% WRAPPER menus/item %]
+<a href="/conference/past-conferences.html">All past conferences &amp; schedules</a>
+[% END %]

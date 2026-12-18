@@ -1,0 +1,19 @@
+[% WRAPPER ui title = 'Past Conferences' canonical_url = 'https://conference.perlcommunity.org/conference/past-conferences.html' meta_description = 'Browse past Perl Community Conferences, archived ACT conference pages, published schedules and speakers.' %]
+[% PROCESS menus/past_conference_data %]
+<section class="welcome-section">
+<h2>Explore past PCC editions</h2>
+<p>Find archived conference sites, speaker schedules and presentations. For earlier conferences that predate the ACT site, the published schedule is available directly.</p>
+<div class="feature-grid">
+[% FOREACH edition IN pcc_archive_editions %]
+<article class="feature-card">
+<h3>[% edition.label | html %]</h3>
+[% IF edition.act_uri %]
+<p><a href="[% edition.act_uri | html %]">Archived conference site →</a></p>
+[% END %]
+<p><a href="[% edition.schedule_uri | html %]">Published schedule &amp; speakers →</a></p>
+</article>
+[% END %]
+</div>
+<p>Explore <a href="/past-talks.html">past talks</a> or watch recordings on the <a href="https://www.youtube.com/@PerlCommunity">Perl Community YouTube channel</a>.</p>
+</section>
+[% END %]

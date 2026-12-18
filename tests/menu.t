@@ -58,6 +58,10 @@ for my $id (@contexts) {
         $public =~ s{<details class="admin-panel">.*?</details>}{}s;
 
         like($public, qr{href="/conference/news"}, "$id $role: shared public news");
+        like($public, qr{href="/conference/past-conferences.html">Past Conferences}, "$id $role: archive navigation");
+        like($public, qr{href="/winter2026/">Winter 2026 conference}, "$id $role: direct archived ACT link");
+        like($public, qr{href="https://perlcommunity.org/conference/winter2026.html">Winter 2026 schedule}, "$id $role: archived schedule");
+        unlike($public, qr{href="/(?:summer2026|winter2025|summer2025|winter2024)/"}, "$id $role: no nonexistent ACT archives");
         like($public, qr{href="/conference/speaker-faq.html">Speaker FAQ}, "$id $role: shared public speaker FAQ");
         unless ($umbrella) {
             unlike($html, qr{href="/\Q$id\E/news(?:admin)?"}, "$id $role: no separate edition news links");
@@ -200,6 +204,24 @@ for my $id (@contexts) {
     }
 }
 
+my $archive_tt=Template->new({
+ INCLUDE_PATH => ["$r/theme/actdocs/templates", "$r/editions/conference",
+                  "$reference/conferences/demo/actdocs/templates", "$reference/templates"],
+ ENCODING => 'UTF-8',
+});
+my $archive;
+$archive_tt->process('past-conferences.html',{
+ global=>{request=>{conference=>'conference',language=>'en'},config=>{general_full_uri=>'https://conference.perlcommunity.org/'}},
+ loc=>sub{$_[0]},make_uri=>sub{"/conference/$_[0]"},make_uri_info=>sub{"/conference/".join('/',@_)}
+},\$archive) or die $archive_tt->error;
+like($archive, qr{rel="canonical" href="https://conference.perlcommunity.org/conference/past-conferences.html"}, 'canonical archive page');
+my ($archive_body)=$archive=~m{(<main id="content".*?</main>)}s;
+ok($archive_body,'archive content rendered');
+like($archive_body,qr{href="/winter2026/">Archived conference site},'archive directory has Winter ACT home');
+for my $edition (qw(winter2026 summer2026 winter2025 summer2025 winter2024)){
+ like($archive_body,qr{href="https://perlcommunity.org/conference/\Q$edition\E.html"}, "archive directory links $edition schedule");
+}
+unlike($archive_body,qr{href="/(?:summer2026|winter2025|summer2025|winter2024)/"}, 'archive directory has no nonexistent ACT home');
 my $ui=read_text("$r/theme/actdocs/templates/ui");
 like($ui,qr{class="brand" href="https://conference.perlcommunity.org/"},'brand always links to permanent main home');
 like($ui,qr{class="nav-home" href="\[% pcc_home_uri \| html %\]"},'sidebar home retains edition context');
@@ -208,6 +230,8 @@ unlike($home,qr/aria-label="Current conference edition"/,'old detached announcem
 like($home,qr{<section class="hero">.*?class="hero-current-edition"}s,'current edition integrated into hero');
 like($home,qr{href="https://conference.perlcommunity.org/summer2027/">Summer 2027 details &amp; registration},'main call to action leads to current edition');
 like($home, qr{https://perlcommunity.org/conference/winter2026.html}, 'main page thanks Winter speakers and links to the schedule');
+like($home, qr{href="/winter2026/">Winter 2026 conference archive}, 'main page links directly to the Winter ACT archive');
+like($home, qr{href="/conference/past-conferences.html">All past conferences}, 'main page links to all past conferences');
 my $winter=read_text("$r/editions/winter2026/index.html");
 like($winter,qr{Thank you to our speakers},'winter archive thanks speakers');
 my ($thanks)=$winter=~m{<p class="winter-speaker-thanks">(.*?)</p>}s;

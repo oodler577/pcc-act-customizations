@@ -117,3 +117,13 @@ See [HOME-ROUTING.md](HOME-ROUTING.md) to serve the general PCC site at the host
 ## Navigation
 
 The general home links to the Current Conference (Summer 2027), with its date and registration button integrated into the hero. Edition pages retain their own proposal links. The shared brand always returns to https://conference.perlcommunity.org/; the sidebar home retains the current edition. Organizer tools are collected in a collapsible Admin panel near the top of the right navigation. Each group follows its original conference-scoped permission; this does not change authorization. Public Search and Statistics remain at the bottom.
+
+## Past conferences
+
+Maintain completed conference entries in
+`theme/actdocs/templates/menus/past_conference_data` in reverse chronological
+order. Set `act_uri` only for a preserved ACT edition. The shared navigation
+links to available ACT archives and their published schedules; the canonical
+`/conference/past-conferences.html` page lists all editions and schedules.
+At rollover, add the completed edition to this list, preserve its ACT config
+and records, and update the main homepage's recent-conference links.

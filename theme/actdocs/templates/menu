@@ -2,6 +2,7 @@
 [% SET pcc_umbrella = global.request.conference == 'conference' %]
 [% PROCESS menus/user %]
 [% PROCESS menus/current_conference %]
+[% PROCESS menus/past_conferences %]
 [% PROCESS menus/organizer %]
 [% PROCESS menus/news %]
 [% PROCESS menus/support %]
