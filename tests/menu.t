@@ -62,7 +62,8 @@ for my $id (@contexts) {
             unlike($html, qr{href="/\Q$id\E/news(?:admin)?"}, "$id $role: no separate edition news links");
         }
         like($public, qr/Current Conference/, "$id $role: current conference heading");
-        like($public, qr{href="https://conference.perlcommunity.org/winter2026/">Winter 2026</a>}, "$id $role: current edition link");
+        like($public, qr{href="https://conference.perlcommunity.org/summer2027/">Summer 2027</a>}, "$id $role: current edition link");
+        like($public, qr{href="https://conference.perlcommunity.org/summer2027/speak.html">Thinking of speaking}, "$id $role: current speaker guide");
         like($public, qr{href="/newtalk">Submit a talk for the current conference}, "$id $role: stable proposal entry point");
         unlike($html, qr{href="/\Q$id\E/newtalk"}, "$id $role: no edition-relative proposal entry point");
 
@@ -203,7 +204,13 @@ like($ui,qr{class="nav-home" href="\[% pcc_home_uri \| html %\]"},'sidebar home 
 my $home=read_text("$r/theme/actdocs/static/index.html");
 unlike($home,qr/aria-label="Current conference edition"/,'old detached announcement strip removed');
 like($home,qr{<section class="hero">.*?class="hero-current-edition"}s,'current edition integrated into hero');
-like($home,qr{href="https://conference.perlcommunity.org/winter2026/">Winter 2026 details &amp; registration},'main call to action leads to current edition');
+like($home,qr{href="https://conference.perlcommunity.org/summer2027/">Summer 2027 details &amp; registration},'main call to action leads to current edition');
+like($home, qr{https://perlcommunity.org/conference/winter2026.html}, 'main page thanks Winter speakers and links to the schedule');
+my $winter=read_text("$r/editions/winter2026/index.html");
+like($winter,qr{Thank you to our speakers},'winter archive thanks speakers');
+like($winter,qr{https://perlcommunity.org/conference/winter2026.html},'winter archive links the schedule');
+unlike($winter,qr{Register on Meetup|join Winter 2026},'winter archive has no obsolete signup call');
+like($winter,qr{https://conference.perlcommunity.org/summer2027/},'winter archive links next conference');
 # The shared news renderer must keep permalinks and feed discovery on conference,
 # even if it is used in a future edition's template context.
 for my $id(qw(conference winter2026)){

@@ -29,7 +29,7 @@ Only after the build and recreation succeed, create the edition. Replace
 EXISTING_ADMIN_LOGIN with your existing ACT login; this is not an email address.
 
 ```bash
-perl scripts/create-conference.pl /home/sciperlconf/act/deploy --admin-login EXISTING_ADMIN_LOGIN
+perl scripts/create-conference.pl /home/sciperlconf/act/deploy --edition winter2026 --admin-login EXISTING_ADMIN_LOGIN
 ./scripts/apply-theme.sh /home/sciperlconf/act/deploy conference
 ```
 

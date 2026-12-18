@@ -33,7 +33,7 @@ sub fixture {
  write_text("$d/conferences/conference/actdocs/templates/local-wrapper","Local wrapper\n");
  write_text("$d/conferences/conference/wwwdocs/photos/private","Do not copy\n");return $d;
 }
-sub create {attempt($^X,"$r/scripts/create-conference.pl",$_[0],'--admin-login','synthetic-admin')}
+sub create {attempt($^X,"$r/scripts/create-conference.pl",$_[0],'--edition','winter2026','--admin-login','synthetic-admin')}
 my $d=fixture('normal');my $before=read_text("$d/conferences/conference/actdocs/conf/act.ini");
 my $general_static = "$d/conferences/conference/actdocs/static";
 make_path($general_static);
@@ -78,4 +78,20 @@ my $failed=fixture('dbfail');my $global_before=read_text("$failed/conf/act.ini")
 {local $ENV{PCC_DB_FAIL}=1;($status)=create($failed)}ok($status,'database failure reported');ok(!-e "$failed/conferences/winter2026",'failed uncommitted edition files cleaned up');is(read_text("$failed/conf/act.ini"),$global_before,'failed edition not enabled');
 my $ui=read_text("$r/theme/actdocs/templates/ui");like($ui,qr/global.config.general_full_uri/,'metadata derives from edition configuration');unlike($ui,qr{science.perlcommunity.org/conference/},'metadata is not tied to the old conference path');
 like(read_text("$r/scripts/apply-theme.sh"),qr{editions/\$conf/"\*\.html},'theme updates include edition-specific HTML pages');
+my $summer=fixture('summer');
+my ($summer_status,$summer_out,$summer_err)=attempt($^X,"$r/scripts/create-conference.pl",$summer,'--admin-login','synthetic-admin');
+is($summer_status,0,'default creates the Summer 2027 edition') or diag($summer_out.$summer_err);
+my $summer_target="$summer/conferences/summer2027";
+my $summer_config=read_text("$summer_target/actdocs/conf/act.ini");
+like($summer_config,qr/^start_date = 2027-07-03 00:00:00$/m,'July 3 start');
+like($summer_config,qr/^end_date = 2027-07-04 23:59:59$/m,'July 4 end');
+like($summer_config,qr/^timezone = America\/Chicago$/m,'summer is Austin local time');
+like($summer_config,qr/^show_schedule = 0$/m,'summer schedule is not published prematurely');
+like($summer_config,qr/^full_uri = https:\/\/conference.perlcommunity.org\/summer2027\/$/m,'summer edition URL');
+my $summer_home=read_text("$summer_target/actdocs/static/index.html");
+like($summer_home,qr/July 3–4, 2027/,'summer home advertises the date');
+unlike($summer_home,qr/<img|winter2026|meetup\.com/,'no borrowed artwork or winter registration');
+ok(!-e "$summer_target/actdocs/static/donate.html",'no duplicate donation page');
+ok(!-e "$summer_target/actdocs/static/speaker-faq.html",'no duplicate FAQ');
+like(read_text("$summer/conf/act.ini"),qr/^conferences = conference older summer2027$/m,'summer added to global conference list');
 done_testing;

@@ -7,7 +7,7 @@ No database rows or conference identifiers are renamed.
 On production, after pulling master and applying the current theme:
 
 ```bash
-perl scripts/setup-home-proxy.pl /home/sciperlconf/proxy /home/sciperlconf/act/deploy
+perl scripts/setup-home-proxy.pl --current summer2027 /home/sciperlconf/proxy /home/sciperlconf/act/deploy
 ```
 
 The helper backs up proxy/nginx.conf and the general conference configuration.
@@ -20,11 +20,11 @@ validation or service failure. It prints the private backup directory.
 Routes:
 
 - Link to /newtalk for new proposals. It redirects to the current edition's
-  form, currently /winter2026/newtalk. The form names the conference and posts
+  form, currently /summer2027/newtalk. The form names the conference and posts
   directly to that edition. Older submission URLs open a fresh current form
   without replaying their query or form data. Existing talks use edittalk in
   their own edition.
-- At rollover, pass --current summer2027 (or the new edition ID) to the proxy
+- At rollover, pass --current with the new edition ID to the proxy
   helper after installing that edition. Update the homepage and Current
   Conference menu as part of the same rollover.
 

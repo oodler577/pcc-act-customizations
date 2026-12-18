@@ -5,7 +5,7 @@ use Pcc::Deploy qw(read_text write_text copy_file backup_dir attempt compose dep
 use Pcc::HomeProxy qw(home_proxy_config);
 use Getopt::Long qw(GetOptions);
 my $host='conference.perlcommunity.org';
-my $current='winter2026';
+my $current='summer2027';
 GetOptions('host=s'=>\$host,'current=s'=>\$current) or die "Invalid options\n";
 my $proxy=deployment(shift // die "Usage: $0 PROXY_DIRECTORY ACT_DEPLOY_DIRECTORY\n");
 my $act=deployment(shift // die "ACT deployment directory required\n");

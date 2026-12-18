@@ -108,7 +108,7 @@ hidden credential entry, deployment steps, and delivery verification.
 
 ## Conference editions
 
-See [WINTER2026.md](WINTER2026.md) to create the December 17–18 edition in the existing ACT installation. The Perl helper creates a separate configuration and scoped organizer access without copying existing proposals or attendee registrations.
+See [SUMMER2027.md](SUMMER2027.md) to create the July 3–4 edition, and [WINTER2026.md](WINTER2026.md) for the earlier December 17–18 edition in the existing ACT installation. The Perl helper creates a separate configuration and scoped organizer access without copying existing proposals or attendee registrations.
 
 ## Permanent home URL
 
@@ -116,4 +116,4 @@ See [HOME-ROUTING.md](HOME-ROUTING.md) to serve the general PCC site at the host
 
 ## Navigation
 
-The general home links to the Current Conference (Winter 2026), with its date and registration button integrated into the hero. Edition pages retain their own proposal links. The shared brand always returns to https://conference.perlcommunity.org/; the sidebar home retains the current edition. Organizer tools are collected in a collapsible Admin panel near the top of the right navigation. Each group follows its original conference-scoped permission; this does not change authorization. Public Search and Statistics remain at the bottom.
+The general home links to the Current Conference (Summer 2027), with its date and registration button integrated into the hero. Edition pages retain their own proposal links. The shared brand always returns to https://conference.perlcommunity.org/; the sidebar home retains the current edition. Organizer tools are collected in a collapsible Admin panel near the top of the right navigation. Each group follows its original conference-scoped permission; this does not change authorization. Public Search and Statistics remain at the bottom.

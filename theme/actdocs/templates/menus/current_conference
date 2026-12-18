@@ -2,5 +2,5 @@
 Current Conference
 [% END %]
 [% WRAPPER menus/item %]
-<a href="https://conference.perlcommunity.org/winter2026/">Winter 2026</a>
+<a href="https://conference.perlcommunity.org/summer2027/">Summer 2027</a>
 [% END %]

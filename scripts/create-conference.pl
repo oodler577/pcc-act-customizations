@@ -7,9 +7,9 @@ use Digest::SHA qw(sha256_hex);
 use File::Path qw(make_path remove_tree);
 use File::Find;
 use File::Basename qw(basename);
-my ($edition,$source,$admin)=('winter2026','conference',undef);
+my ($edition,$source,$admin)=('summer2027','conference',undef);
 GetOptions('edition=s'=>\$edition,'from=s'=>\$source,'admin-login=s'=>\$admin) or die "Invalid options\n";
-my $d=deployment(shift // die "Usage: $0 DEPLOY --admin-login LOGIN [--edition winter2026] [--from conference]\n");
+my $d=deployment(shift // die "Usage: $0 DEPLOY --admin-login LOGIN [--edition summer2027] [--from conference]\n");
 die "Unexpected arguments\n" if @ARGV;root_required();conference_id($edition);conference_id($source);
 die "Provide an existing administrator login\n" unless defined($admin) && $admin =~ /\S/ && $admin !~ /[\r\n\x00]/;
 die "Source and target must differ\n" if $edition eq $source;
@@ -84,6 +84,10 @@ my $ok=eval{
  copy_tree("$source_dir/actdocs/templates","$target/actdocs/templates") if -d "$source_dir/actdocs/templates";
  copy_tree("$r/theme/actdocs/templates","$target/actdocs/templates");
  copy_tree("$r/theme/actdocs/static","$target/actdocs/static");
+ for my $shared (qw(donate.html speaker-faq.html)) {
+  my $file="$target/actdocs/static/$shared";
+  unlink($file) or die "Remove duplicate shared page: $!\n" if -e $file;
+ }
  copy_tree("$r/theme/wwwdocs","$target/wwwdocs");
  for my $page (glob "$r/editions/$edition/*.html") {
   next unless -f $page;
@@ -112,4 +116,4 @@ for(1..20){
 die "Edition enabled but local HTTP check did not return 200. Check ACT logs and the conferences bind mount.\n" unless $ready;
 print "Ready: $profile->{full_uri}\nScheduling window: $profile->{start_date} through $profile->{end_date}; time zone: $profile->{timezone}\n";
 print "Existing accounts are shared. Only the named administrator was registered for this edition.\n";
-print "Apply the theme to the source landing page to show the Winter 2026 links.\n";
+print "Apply the theme to the source landing page and configure the current-edition proxy routes.\n";

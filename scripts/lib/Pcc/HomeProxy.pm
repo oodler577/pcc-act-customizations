@@ -20,7 +20,7 @@ sub block_end {
 }
 sub home_proxy_config {
  my ($text,$host,$current)=@_;
- $current //= 'winter2026';
+ $current //= 'summer2027';
  die "Invalid current conference ID\n" unless $current=~/\A(?:winter|summer)[0-9]{4}\z/;
  die "Invalid hostname\n" unless $host=~/\A[a-z0-9.-]+\z/;
  my @servers;

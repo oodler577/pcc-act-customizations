@@ -18,6 +18,7 @@ my $html;
 $tt->process('speaker-faq.html',$vars,\$html) or die $tt->error;
 like($html,qr{<link rel="canonical" href="https://conference.perlcommunity.org/conference/speaker-faq.html">},'canonical FAQ');
 is(()=$html=~/<h3 id=/g,28,'all FAQ questions');
+like($html,qr/All times we mention are US Central Time \(Austin, Texas\), unless otherwise noted/, 'all mentioned times default to Central');
 my %ids=map {$_=>1} $html=~/\bid="([^"]+)"/g;
 for my $id ($html=~/href="#([^"]+)"/g){ok($ids{$id},"anchor $id resolves")}
 unlike($html,qr{mailto:|zoom\.us/|meet\.google\.com/|brett\.estrade\@},'FAQ exposes no private links or addresses');
