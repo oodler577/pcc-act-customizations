@@ -239,6 +239,29 @@ ok(defined($thanks),'winter archive names the speakers');
 for my $speaker ('Jay Battikha','George Baugh','Will Braswell','Herbert Breunung','Maruf Çetin','Dr. David Condon','David Duncan','Brett Estrade','Saiful Islam','Justin Kelly','John Napiorkowski','Dr. Adam Russell','Randal L. Schwartz','Chris Stackpole','Dr. Wim Vanderbauwhede','Vincent Zhou'){
     like($thanks,qr/\Q$speaker\E/,"winter archive thanks $speaker");
 }
+# Only verified PAUSE IDs are displayed, each linked to its author profile.
+my %verified_pause = (
+    'Jay Battikha' => [qw(DSCULPT)],
+    'George Baugh' => [qw(TEODESIAN)],
+    'Will Braswell' => [qw(WBRASWELL)],
+    'Herbert Breunung' => [qw(LICHTKIND)],
+    'Maruf Çetin' => [qw(MCETIN)],
+    'Dr. David Condon' => [qw(DCON)],
+    'Brett Estrade' => [qw(OODLER)],
+    'John Napiorkowski' => [qw(JJNAPIORK)],
+    'Dr. Adam Russell' => [qw(ACRUSSELL)],
+    'Randal L. Schwartz' => [qw(MERLYN)],
+    'Dr. Wim Vanderbauwhede' => [qw(ANDARA WVDB)],
+);
+for my $speaker (sort keys %verified_pause) {
+    my $links = join ' / ', map { qq{<a href="https://metacpan.org/author/$_">$_</a>} } @{$verified_pause{$speaker}};
+    like($thanks, qr/\Q$speaker ($links)\E/, "winter archive links verified PAUSE IDs for $speaker");
+}
+my @author_links = $thanks =~ m{href="https://metacpan.org/author/([A-Z0-9]+)"}g;
+is(scalar(@author_links), 12, 'winter archive links exactly the twelve verified author IDs');
+for my $speaker ('David Duncan','Saiful Islam','Justin Kelly','Chris Stackpole','Vincent Zhou') {
+    unlike($thanks, qr/\Q$speaker\E\s*\(/, "winter archive does not guess a PAUSE ID for $speaker");
+}
 like($winter,qr{https://www.youtube.com/\@PerlCommunity},'winter archive links to the PCC YouTube channel');
 like($winter,qr{begin uploading videos soon},'winter archive announces upcoming recordings');
 like($winter,qr{https://perlcommunity.org/conference/winter2026.html},'winter archive links the schedule');

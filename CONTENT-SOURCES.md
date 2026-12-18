@@ -147,3 +147,14 @@ God, religious duties, gratitude, and respect for others’ religious conviction
 freedom of conscience. Official source: https://www.scouting.org/about/faq/question10/;
 reverence cross-check: https://hovc.org/reverence-hub/. Checked 2026-10-31.
 This supersedes the earlier custom set of twelve names documented above.
+
+## Winter 2026 speaker PAUSE credits
+
+Checked 2026-12-18 against the public CPAN author index
+(https://www.cpan.org/authors/01mailrc.txt.gz) and MetaCPAN author records
+(https://fastapi.metacpan.org/v1/author/ID). Eleven speakers have twelve
+verified PAUSE IDs; Dr. Wim Vanderbauwhede has both ANDARA and WVDB.
+Herbert Breunung's LICHTKIND identity is also confirmed by his Kephra
+authorship. The five remaining speakers are thanked by name without
+unverified handles. Links point to public MetaCPAN author profiles;
+no author email addresses are added.
