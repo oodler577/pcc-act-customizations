@@ -1,5 +1,6 @@
 use strict;
 use warnings;
+use utf8;
 use Test::More;
 use FindBin;
 use Template;
@@ -187,7 +188,8 @@ for my $id (@contexts) {
         like($unregistered, $edition_registration, "$id account keeps edition signup");
         like($registered, qr{href="/\Q$id\E/invoice/42"}, "$id account keeps its invoices");
         like($registered, qr{href="/\Q$id\E/orders"}, "$id account keeps order history");
-        like($registered, qr{href="/\Q$id\E/newtalk"}, "$id account keeps the proposal link while submissions are open");
+        like($registered, qr{href="/newtalk">Submit a talk for the current conference}, "$id account links to the current proposal form");
+        unlike($registered, qr{href="/\Q$id\E/newtalk"}, "$id account has no edition-relative new proposal link");
         like($unpaid, qr{href="/\Q$id\E/purchase"}, "$id account keeps ticket purchase for unpaid attendees");
         like($unpaid, qr{href="/\Q$id\E/unregister"}, "$id account keeps withdrawal when permitted");
         like($registered, qr{Test talk}, "$id account keeps its talk listings");
@@ -208,6 +210,13 @@ like($home,qr{href="https://conference.perlcommunity.org/summer2027/">Summer 202
 like($home, qr{https://perlcommunity.org/conference/winter2026.html}, 'main page thanks Winter speakers and links to the schedule');
 my $winter=read_text("$r/editions/winter2026/index.html");
 like($winter,qr{Thank you to our speakers},'winter archive thanks speakers');
+my ($thanks)=$winter=~m{<p class="winter-speaker-thanks">(.*?)</p>}s;
+ok(defined($thanks),'winter archive names the speakers');
+for my $speaker ('Jay Battikha','George Baugh','Will Braswell','Herbert Breunung','Maruf Çetin','Dr. David Condon','David Duncan','Brett Estrade','Saiful Islam','Justin Kelly','John Napiorkowski','Dr. Adam Russell','Randal L. Schwartz','Chris Stackpole','Dr. Wim Vanderbauwhede','Vincent Zhou'){
+    like($thanks,qr/\Q$speaker\E/,"winter archive thanks $speaker");
+}
+like($winter,qr{https://www.youtube.com/\@PerlCommunity},'winter archive links to the PCC YouTube channel');
+like($winter,qr{begin uploading videos soon},'winter archive announces upcoming recordings');
 like($winter,qr{https://perlcommunity.org/conference/winter2026.html},'winter archive links the schedule');
 unlike($winter,qr{Register on Meetup|join Winter 2026},'winter archive has no obsolete signup call');
 like($winter,qr{https://conference.perlcommunity.org/summer2027/},'winter archive links next conference');

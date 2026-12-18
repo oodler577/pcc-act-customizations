@@ -11,6 +11,7 @@
     "templates/talk/add": "d742951c7ea6b073c74db20f2c758b306b6ce6a6a5380a2c79dacbe30540eacf",
     "templates/talk/added": "4b9ee19f55b65da52f52ab64a6f167255f5ce9cac7d05d922ffdd4fb50d83e65",
     "templates/talk/notify_accept_body": "e89edd480af15224537080f7d0cbb1b98c352619c8560de71f4e050530b02b80",
-    "templates/ui": "b0ddaf060b0732875133512b77730f13e95c1c4a51f59ba4a1b1bd52846faf52"
+    "templates/ui": "b0ddaf060b0732875133512b77730f13e95c1c4a51f59ba4a1b1bd52846faf52",
+    "templates/user/main": "fa4e08fd6c4f63a18de095bc358b6c1e0362d7b8a00fa539637dc719ac98c448"
   }
 }
